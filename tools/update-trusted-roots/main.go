@@ -29,22 +29,31 @@ func main() {
 		fmt.Fprintf(os.Stderr, "fetch trusted_root.json: %v\n", err)
 		os.Exit(1)
 	}
-	// fail loudly rather than vendor a truncated/garbage root.
-	if len(data) < 512 || !json.Valid(data) {
-		fmt.Fprintf(os.Stderr, "fetched trusted_root.json looks invalid (%d bytes); refusing to overwrite\n", len(data))
+	formatted, err := format(data)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v; refusing to overwrite\n", err)
 		os.Exit(1)
 	}
-	// normalize to indented JSON so re-running on an unchanged upstream yields a
-	// clean, review-friendly diff instead of collapsing to one line.
-	var buf bytes.Buffer
-	if err := json.Indent(&buf, data, "", "  "); err != nil {
-		fmt.Fprintf(os.Stderr, "indent trusted_root.json: %v\n", err)
-		os.Exit(1)
-	}
-	buf.WriteByte('\n')
-	if err := os.WriteFile(out, buf.Bytes(), 0o644); err != nil {
+	if err := os.WriteFile(out, formatted, 0o644); err != nil {
 		fmt.Fprintf(os.Stderr, "write %s: %v\n", out, err)
 		os.Exit(1)
 	}
-	fmt.Printf("wrote %s (%d bytes) from the Sigstore public-good TUF repo\n", out, buf.Len())
+	fmt.Printf("wrote %s (%d bytes) from the Sigstore public-good TUF repo\n", out, len(formatted))
+}
+
+// format validates a fetched trusted_root.json and normalizes it to indented
+// JSON ending in exactly one newline, so re-running on an unchanged upstream
+// leaves the vendored file byte-identical (json.Indent keeps trailing
+// whitespace, so it is trimmed first).
+func format(data []byte) ([]byte, error) {
+	// fail loudly rather than vendor a truncated/garbage root.
+	if len(data) < 512 || !json.Valid(data) {
+		return nil, fmt.Errorf("fetched trusted_root.json looks invalid (%d bytes)", len(data))
+	}
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, bytes.TrimSpace(data), "", "  "); err != nil {
+		return nil, fmt.Errorf("indent trusted_root.json: %w", err)
+	}
+	buf.WriteByte('\n')
+	return buf.Bytes(), nil
 }

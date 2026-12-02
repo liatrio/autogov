@@ -1,0 +1,12 @@
+issuer: https://token.actions.githubusercontent.com
+# lets only refresh-trusted-root.yml on main open its re-vendor PR. github.token
+# can't: the repo keeps "allow GitHub Actions to create and approve pull requests"
+# off, and PRs it opens wouldn't trigger the required checks anyway. no
+# contents:write: octo-sts is the main ruleset's bypass app, so the workflow
+# pushes the branch with github.token instead.
+subject: "repo:liatrio/autogov:ref:refs/heads/main"
+claim_pattern:
+  job_workflow_ref: 'liatrio/autogov/\.github/workflows/refresh-trusted-root\.yml@refs/heads/main'
+permissions:
+  contents: read
+  pull_requests: write
