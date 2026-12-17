@@ -26,7 +26,7 @@ jobs:
       actions: read
       pull-requests: read
       artifact-metadata: write
-    uses: liatrio/autogov-workflows/.github/workflows/rw-attest-blob.yaml@87f718af25da40a2c74be608c06dccd5a3aca650 # v1.2.6
+    uses: liatrio/autogov-workflows/.github/workflows/rw-attest-blob.yaml@bf44e0a2bbad6324ce05cc9db163a8f83679d0a9 # v1.3.0
     secrets: inherit
     with:
       subject-path: autogov
@@ -40,7 +40,7 @@ jobs:
       contents: read
       actions: read
       artifact-metadata: write
-    uses: liatrio/autogov-workflows/.github/workflows/rw-verify.yaml@87f718af25da40a2c74be608c06dccd5a3aca650 # v1.2.6
+    uses: liatrio/autogov-workflows/.github/workflows/rw-verify.yaml@bf44e0a2bbad6324ce05cc9db163a8f83679d0a9 # v1.3.0
     secrets: inherit
     with:
       build-type: blob
