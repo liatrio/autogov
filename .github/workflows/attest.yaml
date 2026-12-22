@@ -45,7 +45,7 @@ jobs:
     with:
       build-type: blob
       blob-artifact-id: ${{ needs.attest-blob.outputs.blob-artifact-id }}
-      cert-identity: https://github.com/liatrio/autogov-workflows/.github/workflows/rw-attest-blob.yaml@87f718af25da40a2c74be608c06dccd5a3aca650 # v1.2.6
+      cert-identity: https://github.com/liatrio/autogov-workflows/.github/workflows/rw-attest-blob.yaml@bf44e0a2bbad6324ce05cc9db163a8f83679d0a9 # v1.3.0
       # autogov's own release claims Source L3 (enforced controls), not L4 (review),
       # so it self-verifies at min_approvals 0; the published bundle stays strict.
       # zero_approval_merger_allowlist gates main's 0-approval release path on merger
